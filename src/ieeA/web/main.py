@@ -3,7 +3,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from ieeA.web.routers import config
+from ieeA.web.routers import config, history, translate
 
 app = FastAPI(
     title="ieeA Web API",
@@ -22,6 +22,8 @@ app.add_middleware(
 
 # Register routers
 app.include_router(config.router)
+app.include_router(history.router)
+app.include_router(translate.router)
 
 
 @app.get("/health")
