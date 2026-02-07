@@ -1,6 +1,15 @@
+import type {
+  CheckTranslationResponse,
+  StartTranslationRequest,
+  StartTranslationResponse,
+  TaskStatusResponse,
+} from '@/types';
+
+export type { CheckTranslationResponse } from '@/types';
+
 export const API_BASE = '/api';
 
-export async function fetcher<T = any>(
+export async function fetcher<T = unknown>(
   url: string, 
   options?: RequestInit
 ): Promise<T> {
@@ -13,7 +22,8 @@ export async function fetcher<T = any>(
   });
 
   if (!res.ok) {
-    throw new Error(`API Error: ${res.status} ${res.statusText}`);
+    const text = await res.text();
+    throw new Error(text || `API Error: ${res.status} ${res.statusText}`);
   }
 
   return res.json();
@@ -21,8 +31,19 @@ export async function fetcher<T = any>(
 
 export const api = {
   get: <T>(url: string) => fetcher<T>(url),
-  post: <T>(url: string, body: any) => fetcher<T>(url, {
+  post: <T>(url: string, body: unknown) => fetcher<T>(url, {
     method: 'POST',
     body: JSON.stringify(body),
   }),
+};
+
+export const translateApi = {
+  checkTranslation: (arxivUrl: string) =>
+    api.get<CheckTranslationResponse>(`/translate/check?arxiv_url=${encodeURIComponent(arxivUrl)}`),
+
+  startTranslation: (request: StartTranslationRequest) =>
+    api.post<StartTranslationResponse>('/translate', request),
+
+  getTaskStatus: (taskId: string) =>
+    api.get<TaskStatusResponse>(`/translate/${taskId}`),
 };
