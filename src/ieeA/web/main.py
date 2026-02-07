@@ -3,6 +3,8 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from ieeA.web.routers import config
+
 app = FastAPI(
     title="ieeA Web API",
     description="Web API for arXiv paper translation management",
@@ -17,6 +19,9 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+# Register routers
+app.include_router(config.router)
 
 
 @app.get("/health")
