@@ -30,6 +30,11 @@ class TranslationLogger:
             "timestamp": datetime.now().isoformat(),
             "hq_mode": hq_mode,
             "source_file": "",
+            "arxiv_url": None,
+            "arxiv_id": None,
+            "title": None,
+            "authors": None,
+            "abstract": None,
             "prompt_config": {},
             "chunks": [],
             "batches": [],
@@ -44,6 +49,29 @@ class TranslationLogger:
     def set_source_file(self, filepath: str):
         """Set the source file path."""
         self.log_data["source_file"] = filepath
+
+    def set_paper_metadata(
+        self,
+        arxiv_url: Optional[str] = None,
+        arxiv_id: Optional[str] = None,
+        title: Optional[str] = None,
+        authors: Optional[List[str]] = None,
+        abstract: Optional[str] = None,
+    ):
+        """Set paper metadata fields.
+
+        Args:
+            arxiv_url: The arXiv URL of the paper
+            arxiv_id: The arXiv ID (e.g., '2301.07041')
+            title: The paper title
+            authors: List of author names
+            abstract: The paper abstract
+        """
+        self.log_data["arxiv_url"] = arxiv_url
+        self.log_data["arxiv_id"] = arxiv_id
+        self.log_data["title"] = title
+        self.log_data["authors"] = authors
+        self.log_data["abstract"] = abstract
 
     def start_timing(self):
         """Start timing the translation process."""
