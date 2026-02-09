@@ -11,6 +11,7 @@ from pydantic import BaseModel, Field
 from ..rules.glossary import Glossary
 from .llm_base import LLMProvider
 from .prompts import build_batch_translation_text
+from .bracket_fixer import align_bracket_structure
 
 if TYPE_CHECKING:
     from .logger import TranslationLogger
@@ -313,6 +314,12 @@ class TranslationPipeline:
 
         decoded_translation = self._decode_newlines_from_llm(raw_translation)
         final_translation = self._preprocessor.postprocess(decoded_translation, mapping)
+
+        # 修复括号结构
+        original_translation = final_translation
+        final_translation = align_bracket_structure(chunk, final_translation)
+        bracket_fixed = original_translation != final_translation
+
         decoded_sl_count, decoded_pl_count = self._count_newline_breaks(
             final_translation
         )
@@ -329,6 +336,7 @@ class TranslationPipeline:
                 "source_pl_count": source_breaks["source_pl_count"],
                 "decoded_sl_count": decoded_sl_count,
                 "decoded_pl_count": decoded_pl_count,
+                "bracket_structure_fixed": bracket_fixed,
             },
         )
 
@@ -393,6 +401,14 @@ class TranslationPipeline:
             final_translation = self._preprocessor.postprocess(
                 decoded_translation, mappings[idx]
             )
+
+            # 修复括号结构
+            original_translation = final_translation
+            final_translation = align_bracket_structure(
+                chunks[idx]["content"], final_translation
+            )
+            bracket_fixed = original_translation != final_translation
+
             decoded_sl_count, decoded_pl_count = self._count_newline_breaks(
                 final_translation
             )
@@ -411,6 +427,7 @@ class TranslationPipeline:
                         "source_pl_count": source_breaks[idx]["source_pl_count"],
                         "decoded_sl_count": decoded_sl_count,
                         "decoded_pl_count": decoded_pl_count,
+                        "bracket_structure_fixed": bracket_fixed,
                     },
                 )
             )
